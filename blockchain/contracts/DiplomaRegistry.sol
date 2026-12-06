@@ -10,4 +10,6 @@ contract DiplomaRegistry {
     bool revoked;
     string metadataURI;
   }
+
+  mapping(bytes32 => Diploma) private diplomas;
 }
