@@ -1,0 +1,30 @@
+
+# Dependencies
+node_modules/
+
+# Hardhat generated files
+artifacts/
+cache/
+coverage/
+coverage.json
+types/
+typechain-types/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Build
+dist/
+build/
+
+# Temporary files
+~$*
+
+# Editor
+.vscode/
+.DS_Store
