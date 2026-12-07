@@ -55,3 +55,17 @@ After setting the variable, you can run the deployment with the Sepolia network:
 ```shell
 npx hardhat ignition deploy --network sepolia ignition/modules/Counter.ts
 ```
+
+### Diploma verification and revocation
+
+`DiplomaRegistry.verify` compares the supplied `bytes32` digest directly with the stored digest. The browser should supply the SHA-256 digest of the original PDF; the contract does not hash the PDF or substitute Keccak-256. A diploma is valid only while its hash matches, it has not been revoked, and its issuing institution currently has `INSTITUTION_ROLE`. Removing that role invalidates its diplomas for verification; restoring it makes non-revoked diplomas valid again.
+
+Only the issuing institution can permanently revoke a diploma while it retains `INSTITUTION_ROLE`. The revocation argument is a `bytes32` reason commitment, not the reason text. Create it off-chain using a high-entropy secret salt, and do not submit personal or sensitive details: transaction arguments, events, and contract state are public. The contract stores and emits only the commitment.
+
+Metadata URIs are limited to 512 bytes, but the limit cannot detect personal information embedded in the URI or in the off-chain content. Student addresses, diploma digests, URIs, and the student-to-diploma index are observable on a public chain; `private` storage and public view functions do not provide confidentiality.
+
+Run the Solidity test suite and its built-in coverage report with:
+
+```shell
+npx hardhat test --coverage
+```
