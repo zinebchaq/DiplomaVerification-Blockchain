@@ -15,6 +15,16 @@ This example project includes:
 
 ## Usage
 
+### Déployer le registre sur le nœud local existant
+
+Démarrez `npx hardhat node` dans un terminal, puis dans un second terminal exécutez :
+
+```shell
+npx hardhat run scripts/deploy-diploma-registry.ts
+```
+
+Le script se connecte à `http://127.0.0.1:8545`, déploie `DiplomaRegistry` avec un compte de développement déverrouillé, puis vérifie son bytecode et le rôle administrateur. Il ne redémarre pas le nœud et n’utilise aucune clé privée dans le code.
+
 ### Running Tests
 
 To run all the tests in the project, execute the following command:

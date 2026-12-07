@@ -69,10 +69,6 @@ contract DiplomaRegistry is AccessControl {
     );
 
     diplomaId = keccak256(abi.encode(address(this), block.chainid, ++diplomaNonce));
-    require(
-      diplomaId != bytes32(0) && diplomas[diplomaId].id == bytes32(0),
-      "DiplomaRegistry: generated diploma ID is invalid or already used"
-    );
     uint256 issuedAt = block.timestamp;
 
     diplomas[diplomaId] = Diploma({
@@ -102,7 +98,6 @@ contract DiplomaRegistry is AccessControl {
       VerificationStatus status
     )
   {
-    // Issuer authorization is checked at verification time; reauthorization restores validity unless revoked.
     Diploma storage diploma = diplomas[diplomaId];
     if (diploma.id == bytes32(0)) {
       return (false, address(0), 0, false, VerificationStatus.NotFound);
