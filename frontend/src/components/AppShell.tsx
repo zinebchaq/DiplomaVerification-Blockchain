@@ -110,6 +110,7 @@ export function AppShell() {
   const location = useLocation();
   const wallet = useWallet();
   const currentTitle = titles[location.pathname] ?? "Page introuvable";
+  const isPublicVerification = location.pathname === "/verify";
 
   return (
     <div className="app-shell">
@@ -163,16 +164,22 @@ export function AppShell() {
             <span className="topbar-title">{currentTitle}</span>
           </div>
           <div className="topbar-actions">
-            <div className="network-chip">
-              <span className={wallet.chainId ? "network-dot" : "network-dot network-dot-muted"} />
-              {networkName(wallet.chainId)}
-            </div>
-            <WalletButton />
+            {isPublicVerification ? (
+              <div className="network-chip">Accès public · sans wallet</div>
+            ) : (
+              <>
+                <div className="network-chip">
+                  <span className={wallet.chainId ? "network-dot" : "network-dot network-dot-muted"} />
+                  {networkName(wallet.chainId)}
+                </div>
+                <WalletButton />
+              </>
+            )}
           </div>
         </header>
 
         <main className="page-main">
-          {wallet.error && (
+          {!isPublicVerification && wallet.error && (
             <div className="wallet-error-banner" role="alert">
               <span>{wallet.error}</span>
               <button type="button" onClick={wallet.clearError} aria-label="Fermer le message d’erreur">
@@ -180,7 +187,7 @@ export function AppShell() {
               </button>
             </div>
           )}
-          <ContractNotice />
+          {!isPublicVerification && <ContractNotice />}
           <Outlet />
         </main>
 

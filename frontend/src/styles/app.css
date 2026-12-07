@@ -1568,3 +1568,282 @@
     padding: 14px;
   }
 }
+
+.verify-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: start;
+  gap: 17px;
+}
+
+.button-quiet {
+  min-height: 36px;
+  border-color: #dfe6ed;
+  color: #4d667c;
+  background: #fff;
+}
+
+.button-quiet:hover:not(:disabled) {
+  border-color: #bdd0df;
+  background: #f7fafc;
+}
+
+.student-diploma-list {
+  display: grid;
+  gap: 13px;
+}
+
+.student-diploma-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 184px;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid #e8edf1;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.student-diploma-details {
+  min-width: 0;
+}
+
+.student-diploma-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.student-status {
+  display: inline-flex;
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.student-status-success {
+  color: #287253;
+  background: var(--success-soft);
+}
+
+.student-status-error {
+  color: #a3403b;
+  background: var(--danger-soft);
+}
+
+.student-status-info {
+  color: #456b89;
+  background: #f3f8fc;
+}
+
+.student-diploma-metadata,
+.verification-result-details {
+  display: grid;
+  gap: 11px;
+  margin: 0;
+}
+
+.student-diploma-metadata > div,
+.verification-result-details > div {
+  display: grid;
+  gap: 4px;
+}
+
+.student-diploma-metadata dt,
+.verification-result-details dt {
+  color: #8794a2;
+  font-size: 9px;
+}
+
+.student-diploma-metadata dd,
+.verification-result-details dd {
+  min-width: 0;
+  margin: 0;
+  color: #43586b;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.student-diploma-metadata code,
+.verification-result-details code {
+  color: #536f84;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+
+.student-diploma-hint,
+.verification-result-note {
+  margin: 13px 0 8px;
+  color: #7a8998;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.student-verification-link {
+  overflow: hidden;
+  color: #3775a8;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-verification-link a {
+  text-decoration: none;
+}
+
+.student-verification-link a:hover {
+  text-decoration: underline;
+}
+
+.student-qr-actions,
+.qr-input-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.student-qr-actions .button {
+  font-size: 9px;
+}
+
+.student-copy-message {
+  color: #378265;
+  font-size: 9px;
+}
+
+.student-qr {
+  display: grid;
+  min-height: 176px;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #edf0f3;
+  border-radius: 9px;
+  color: #718496;
+  background: #fbfcfd;
+  font-size: 9px;
+}
+
+.student-qr img {
+  display: block;
+  width: 144px;
+  height: 144px;
+  image-rendering: pixelated;
+}
+
+.student-qr > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.student-qr-error {
+  max-width: 150px;
+  color: #a3403b;
+  text-align: center;
+}
+
+.student-load-error {
+  display: grid;
+  justify-items: start;
+  gap: 11px;
+}
+
+.qr-image-button {
+  position: relative;
+  cursor: pointer;
+}
+
+.qr-image-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+}
+
+.qr-camera-preview {
+  display: block;
+  width: min(100%, 440px);
+  max-height: 310px;
+  margin-top: 10px;
+  border: 1px solid #dfe6ed;
+  border-radius: 9px;
+  background: #15263a;
+  object-fit: cover;
+}
+
+.verify-feedback {
+  margin-top: 13px;
+}
+
+.verification-result {
+  display: grid;
+  gap: 16px;
+}
+
+.verification-result-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.verification-result-success {
+  border-color: #d4eadd;
+  color: #287253;
+  background: var(--success-soft);
+}
+
+.verification-result-error {
+  border-color: #efd2ce;
+  color: #a3403b;
+  background: var(--danger-soft);
+}
+
+.verification-result-info {
+  border-color: #d9e7f2;
+  color: #456b89;
+  background: #f3f8fc;
+}
+
+.verification-result-note {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid #edf0f3;
+}
+
+@media (max-width: 900px) {
+  .verify-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .student-diploma-card {
+    grid-template-columns: 1fr;
+    padding: 13px;
+  }
+
+  .student-qr {
+    width: 100%;
+  }
+
+  .student-qr-actions {
+    align-items: stretch;
+  }
+
+  .student-qr-actions .button {
+    flex: 1 1 auto;
+  }
+}

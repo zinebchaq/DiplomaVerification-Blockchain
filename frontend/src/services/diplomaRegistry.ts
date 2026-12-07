@@ -2,16 +2,21 @@ import {
   Contract,
   getAddress,
   isAddress,
+  JsonRpcProvider,
   type BrowserProvider,
   type InterfaceAbi,
   type Log,
+  type Provider,
   type TopicFilter,
   type TransactionResponse,
 } from "ethers";
 import diplomaRegistryAbi from "../abi/DiplomaRegistry.json";
 
+export { getVerificationStatusPresentation, sha256File } from "./diplomaVerification";
+
 export interface RegistryConfig {
   address: string;
+  rpcUrl: string;
   expectedChainId: bigint | null;
   deploymentBlock: number;
 }
@@ -38,6 +43,10 @@ export interface IssuanceResult {
   diplomaId: string | null;
 }
 
+export interface StudentDiplomaRecord extends DiplomaRecord {
+  verificationStatus: number;
+}
+
 const registryAbi = diplomaRegistryAbi as InterfaceAbi;
 const EVENT_QUERY_BLOCK_SPAN = 2_000;
 
@@ -48,6 +57,20 @@ export function getRegistryConfig(): RegistryConfig {
   }
   if (!isAddress(address)) {
     throw new Error("VITE_DIPLOMA_REGISTRY_ADDRESS ne contient pas une adresse Ethereum valide.");
+  }
+
+  const rpcUrl = import.meta.env.VITE_RPC_URL?.trim() ?? "";
+  if (!rpcUrl) {
+    throw new Error("RPC public non configuré. Renseignez VITE_RPC_URL dans le fichier .env.");
+  }
+  let parsedRpcUrl: URL;
+  try {
+    parsedRpcUrl = new URL(rpcUrl);
+  } catch {
+    throw new Error("VITE_RPC_URL doit être une URL HTTP ou HTTPS valide.");
+  }
+  if (parsedRpcUrl.protocol !== "http:" && parsedRpcUrl.protocol !== "https:") {
+    throw new Error("VITE_RPC_URL doit utiliser le protocole HTTP ou HTTPS.");
   }
 
   const rawChainId = import.meta.env.VITE_CHAIN_ID?.trim() ?? "";
@@ -69,10 +92,14 @@ export function getRegistryConfig(): RegistryConfig {
     throw new Error("VITE_CONTRACT_DEPLOYMENT_BLOCK doit être un numéro de bloc positif.");
   }
 
-  return { address: getAddress(address), expectedChainId, deploymentBlock };
+  return { address: getAddress(address), rpcUrl, expectedChainId, deploymentBlock };
 }
 
-export async function getReadRegistry(provider: BrowserProvider): Promise<Contract> {
+export function createPublicRegistryProvider(): JsonRpcProvider {
+  return new JsonRpcProvider(getRegistryConfig().rpcUrl);
+}
+
+export async function getReadRegistry(provider: Provider): Promise<Contract> {
   const config = getRegistryConfig();
   const network = await provider.getNetwork();
   if (config.expectedChainId !== null && network.chainId !== config.expectedChainId) {
@@ -205,6 +232,33 @@ export async function getIssuedDiplomas(
   );
 }
 
+export async function getStudentDiplomas(
+  provider: BrowserProvider,
+  student: string,
+): Promise<StudentDiplomaRecord[]> {
+  const registry = await getReadRegistry(provider);
+  const ids = (await registry.getFunction("getDiplomaIdsByStudent")(
+    getAddress(student),
+  )) as string[];
+
+  return Promise.all(
+    ids.map(async (id) => {
+      const result = await registry.getFunction("getDiploma")(id);
+      const diplomaHash = String(result.diplomaHash);
+      const verification = await registry.getFunction("verify")(id, diplomaHash);
+      return {
+        id: String(result.id),
+        diplomaHash,
+        issuer: getAddress(String(result.issuer)),
+        issuedAt: BigInt(result.issuedAt),
+        revoked: Boolean(result.revoked),
+        metadataURI: String(result.metadataURI),
+        verificationStatus: Number(verification.status),
+      };
+    }),
+  );
+}
+
 export async function authorizeInstitution(
   provider: BrowserProvider,
   admin: string,
@@ -273,7 +327,7 @@ export async function issueDiploma(
 }
 
 export async function verifyDiploma(
-  provider: BrowserProvider,
+  provider: Provider,
   diplomaId: string,
   diplomaHash: string,
 ): Promise<VerificationResult> {
@@ -286,31 +340,6 @@ export async function verifyDiploma(
     revoked: Boolean(result.revoked),
     status: Number(result.status),
   };
-}
-
-export async function sha256File(file: File): Promise<string> {
-  if (!globalThis.crypto?.subtle) {
-    throw new Error("Web Crypto n’est pas disponible. Ouvrez l’application sur localhost ou HTTPS.");
-  }
-  const digest = await globalThis.crypto.subtle.digest("SHA-256", await file.arrayBuffer());
-  return `0x${Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
-}
-
-export function getVerificationStatusLabel(status: number): string {
-  switch (status) {
-    case 0:
-      return "Diplôme introuvable";
-    case 1:
-      return "Diplôme valide";
-    case 2:
-      return "Empreinte incorrecte";
-    case 3:
-      return "Diplôme révoqué";
-    case 4:
-      return "Émetteur non autorisé";
-    default:
-      return "Statut de vérification inconnu";
-  }
 }
 
 export function formatDate(timestamp: bigint): string {

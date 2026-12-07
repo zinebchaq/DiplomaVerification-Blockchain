@@ -11,6 +11,7 @@ interface ImportMetaEnv {
   readonly VITE_DIPLOMA_REGISTRY_ADDRESS?: string;
   readonly VITE_CHAIN_ID?: string;
   readonly VITE_CONTRACT_DEPLOYMENT_BLOCK?: string;
+  readonly VITE_RPC_URL?: string;
 }
 
 interface ImportMeta {
