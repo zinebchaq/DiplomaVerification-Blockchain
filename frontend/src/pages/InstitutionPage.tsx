@@ -11,6 +11,7 @@ import {
   getIssuedDiplomas,
   hasRole,
   issueDiploma,
+  revokeDiploma,
   sha256File,
   type DiplomaRecord,
 } from "../services/diplomaRegistry";
@@ -37,6 +38,7 @@ export function InstitutionPage() {
   const [pdfHash, setPdfHash] = useState<string | null>(null);
   const [isHashing, setIsHashing] = useState(false);
   const [isIssuing, setIsIssuing] = useState(false);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -172,6 +174,52 @@ export function InstitutionPage() {
     }
   }
 
+async function handleRevoke(diplomaId: string) {
+  if (
+    !registry.ready ||
+    !wallet.provider ||
+    !wallet.address ||
+    access !== "authorized"
+  ) {
+    setMessage({
+      tone: "error",
+      text: "Connectez un compte université autorisé.",
+    });
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Voulez-vous vraiment révoquer ce diplôme ? Cette action est définitive."
+  );
+
+  if (!confirmed) return;
+
+  setRevokingId(diplomaId);
+  setMessage(null);
+
+  try {
+    const transactionHash = await revokeDiploma(
+      wallet.provider,
+      wallet.address,
+      diplomaId
+    );
+
+    setMessage({
+      tone: "success",
+      text: `Diplôme révoqué avec succès. Transaction : ${transactionHash}`,
+    });
+
+    setRefreshKey((current) => current + 1);
+  } catch (error) {
+    setMessage({
+      tone: "error",
+      text: getUserFacingError(error),
+    });
+  } finally {
+    setRevokingId(null);
+  }
+}
+
   return (
     <div className="page-content">
       <PageHeader
@@ -306,6 +354,27 @@ export function InstitutionPage() {
                   <span className={`diploma-status${diploma.revoked ? " diploma-status-revoked" : ""}`}>
                     {diploma.revoked ? "Révoqué" : "Actif"}
                   </span>
+
+                  {!diploma.revoked && (
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={() => void handleRevoke(diploma.id)}
+                      disabled={revokingId !== null}
+                      style={{
+                        backgroundColor: "#dc2626",
+                        color: "white",
+                        padding: "8px 12px",
+                        borderRadius: "8px",
+                        cursor: revokingId ? "not-allowed" : "pointer",
+                      }}
+                    >
+                      {revokingId === diploma.id
+                        ? "Révocation en cours..."
+                        : "Révoquer"}
+                    </button>
+                  )}
+
                 </article>
               ))}
             </div>

@@ -3,6 +3,7 @@ import {
   getAddress,
   isAddress,
   JsonRpcProvider,
+  id,
   type BrowserProvider,
   type InterfaceAbi,
   type Log,
@@ -326,6 +327,30 @@ export async function issueDiploma(
   };
 }
 
+
+export async function revokeDiploma(
+  provider: BrowserProvider,
+  issuer: string,
+  diplomaId: string,
+): Promise<string> {
+  const registry = await getSignerRegistry(provider, issuer);
+
+  const transaction: TransactionResponse =
+    await registry.getFunction("revokeDiploma")(
+      diplomaId,
+      id("Revocation du diplome de test")
+    );
+
+  const receipt = await transaction.wait();
+
+  if (!receipt || receipt.status !== 1) {
+    throw new Error("La révocation du diplôme n'a pas été confirmée.");
+  }
+
+  return transaction.hash;
+}
+
+// Cette fonction existait déjà : ne la modifie pas.
 export async function verifyDiploma(
   provider: Provider,
   diplomaId: string,
@@ -341,6 +366,7 @@ export async function verifyDiploma(
     status: Number(result.status),
   };
 }
+
 
 export function formatDate(timestamp: bigint): string {
   if (timestamp <= 0n) {
