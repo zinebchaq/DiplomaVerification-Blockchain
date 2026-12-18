@@ -238,9 +238,7 @@ export async function getStudentDiplomas(
   student: string,
 ): Promise<StudentDiplomaRecord[]> {
   const registry = await getReadRegistry(provider);
-  const ids = (await registry.getFunction("getDiplomaIdsByStudent")(
-    getAddress(student),
-  )) as string[];
+  const ids = await getStudentDiplomaIdsFromRegistry(registry, student);
 
   return Promise.all(
     ids.map(async (id) => {
@@ -258,6 +256,18 @@ export async function getStudentDiplomas(
       };
     }),
   );
+}
+
+export async function getStudentDiplomaIdsByStudent(
+  provider: BrowserProvider,
+  student: string,
+): Promise<string[]> {
+  const registry = await getReadRegistry(provider);
+  return getStudentDiplomaIdsFromRegistry(registry, student);
+}
+
+async function getStudentDiplomaIdsFromRegistry(registry: Contract, student: string): Promise<string[]> {
+  return (await registry.getFunction("getDiplomaIdsByStudent")(getAddress(student))) as string[];
 }
 
 export async function authorizeInstitution(

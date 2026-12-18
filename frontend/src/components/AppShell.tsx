@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Blocks,
@@ -11,6 +12,7 @@ import {
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useRegistryConnection } from "../hooks/useRegistryConnection";
 import { useWallet } from "../hooks/useWallet";
+import { getStudentDiplomaIdsByStudent, hasRole } from "../services/diplomaRegistry";
 import { shortenAddress } from "../services/format";
 
 const navigation = [
@@ -47,12 +49,59 @@ function networkName(chainId: bigint | null): string {
 
 function WalletButton() {
   const wallet = useWallet();
+  const registry = useRegistryConnection();
+  const [role, setRole] = useState<{ account: string; label: string } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const provider = wallet.provider;
+    const account = wallet.address;
+    setRole(null);
+
+    if (!registry.ready || !provider || !account) {
+      return () => {
+        active = false;
+      };
+    }
+
+    void (async () => {
+      try {
+        const isAdmin = await hasRole(provider, "DEFAULT_ADMIN_ROLE", account);
+        const isInstitution = isAdmin
+          ? false
+          : await hasRole(provider, "INSTITUTION_ROLE", account);
+        const isStudent = isAdmin || isInstitution
+          ? false
+          : (await getStudentDiplomaIdsByStudent(provider, account)).length > 0;
+        if (active) {
+          setRole({
+            account,
+            label: isAdmin
+              ? "Administrateur"
+              : isInstitution
+                ? "Université"
+                : isStudent
+                  ? "Étudiant"
+                  : "Utilisateur",
+          });
+        }
+      } catch {
+        if (active) {
+          setRole({ account, label: "Utilisateur" });
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [registry.ready, wallet.provider, wallet.address, wallet.chainId]);
 
   if (wallet.address) {
     return (
       <div className="wallet-button wallet-connected">
         <span className="wallet-indicator" />
-        <span>{shortenAddress(wallet.address)}</span>
+        <span>{role?.account === wallet.address ? role.label : "Utilisateur"}</span>
         <ArrowUpRight size={15} aria-hidden="true" />
       </div>
     );
